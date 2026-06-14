@@ -45,6 +45,11 @@ export const sections: Section[] = [
         label: "Lotus Flower",
         slug: "lotus-flower-final",
         audioSrc: "/signals/lotus-flower-final.mp3"
+      },
+      {
+        label: "Glimmer",
+        slug: "glimmer",
+        audioSrc: "/signals/Glimmer.mp3"
       }
     ]
   },
