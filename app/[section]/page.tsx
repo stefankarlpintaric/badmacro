@@ -1,42 +1,74 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getSection } from "../siteMap";
+import { CampaignLink } from "@/components/links";
+import { Cover, Stores, Arrow } from "@/components/site";
+import { Player } from "@/components/player";
+import { releases, site, status, profiles, glimmer } from "../catalog";
+import { metadataFor } from "../seo";
 
-type SectionPageProps = {
-  params: Promise<{ section: string }>;
-};
+type Props = { params: Promise<{ section: string }> };
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return releases.map((release) => ({ section: release.slug }));
+}
 
-export default async function SectionPage({ params }: SectionPageProps) {
-  const { section: sectionSlug } = await params;
-  const section = getSection(sectionSlug);
+async function resolve({ params }: Props) {
+  const { section } = await params;
+  return releases.find((item) => item.slug === section) ?? notFound();
+}
 
-  if (!section) notFound();
+export async function generateMetadata(props: Props) {
+  const release = await resolve(props);
+  return metadataFor(
+    "/" + release.slug,
+    release.title + " — Bad Macro",
+    release.description,
+    release.slug,
+  );
+}
 
+export default async function ReleasePage(props: Props) {
+  const release = await resolve(props);
+  const recording = {
+    "@context": "https://schema.org",
+    "@type": "MusicRecording",
+    name: release.title,
+    byArtist: { "@id": site + "/#artist" },
+    url: site + "/" + release.slug,
+    image: site + "/art/" + release.slug + ".webp",
+    datePublished: release.date,
+    sameAs: Object.values(release.links),
+  };
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black px-6 py-16 text-paper">
-      <div className="w-full max-w-3xl border border-zinc-800 bg-zinc-950/90 p-8 md:p-12">
-        <p className="mb-2 text-sm tracking-[0.2em] text-signal">{section.id}</p>
-        <h1 className="font-display mb-4 text-5xl uppercase text-signal">
-          {section.title}
-        </h1>
-        <p className="mb-8 text-zinc-300">
-          {section.slug === "signals"
-            ? "Select a signal below to open a playable track page."
-            : `This is a placeholder page for ${section.title}. Replace with live content when ready.`}
-        </p>
-        <ul className="mb-8 space-y-2 text-sm uppercase tracking-[0.16em] text-zinc-200">
-          {section.links.map((link) => (
-            <li key={link.slug}>
-              <Link href={`/${section.slug}/${link.slug}`} className="hover:text-signal">
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <Link href="/" className="text-signal hover:text-paper">
-          ← Return Home
-        </Link>
+    <article className="release wrap">
+      <Cover release={release} large />
+      <div>
+        <p className="label lit">{status(release)}</p>
+        <h1>{release.title}</h1>
+        {release === glimmer && <Player />}
+        <Stores release={release} />
+        <p className="description">{release.description}</p>
+        {release.tracks.length > 1 && (
+          <ol className="tracks">
+            {release.tracks.map((track) => (
+              <li key={track}>{track}</li>
+            ))}
+          </ol>
+        )}
+        <div className="more">
+          <a href={profiles.YouTube}>
+            Follow on YouTube <Arrow />
+          </a>
+          <CampaignLink href="/releases">
+            All releases <Arrow />
+          </CampaignLink>
+        </div>
       </div>
-    </main>
+      {release.tracks.length === 1 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(recording) }}
+        />
+      )}
+    </article>
   );
 }

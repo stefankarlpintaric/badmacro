@@ -1,20 +1,12 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: [
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}"
-  ],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      colors: {
-        paper: "#efe8dd",
-        obsidian: "#040404",
-        signal: "#e3411f"
-      }
-    }
+      colors: { paper: "var(--paper)", amber: "var(--amber)", obsidian: "var(--ink)" },
+    },
   },
-  plugins: []
 };
 
 export default config;
