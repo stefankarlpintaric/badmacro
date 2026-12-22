@@ -11,7 +11,7 @@ export function Player() {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
-  const [duration, setDuration] = useState(240);
+  const [duration, setDuration] = useState(201.53);
   const [error, setError] = useState(false);
 
   async function toggle() {
