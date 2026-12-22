@@ -30,8 +30,6 @@ export const glimmer: Release = {
   links: {},
 };
 
-const corridorAlt = "A lone figure walking down a white corridor lit by circles of light";
-
 export const releases: Release[] = [
   glimmer,
   {
@@ -39,7 +37,7 @@ export const releases: Release[] = [
     title: "Lotus Flower",
     kind: "Single",
     date: "2026-05-11",
-    alt: corridorAlt,
+    alt: "A bird beats its wings in a blur of blue-grey light, its feet gripping a dark branch",
     description: "Listen to Lotus Flower, a single by Bad Macro released on 11 May 2026.",
     tracks: ["Lotus Flower"],
     links: { "Apple Music": "https://music.apple.com/ca/album/lotus-flower-single/1896462673" },
@@ -49,7 +47,7 @@ export const releases: Release[] = [
     title: "Corridors",
     kind: "Single",
     date: "2026-05-08",
-    alt: corridorAlt,
+    alt: "A lone figure walking down a white corridor lit by circles of light",
     description: "Two tracks by Bad Macro. Fried Chips opens Corridors, followed by The Lifted.",
     tracks: ["Fried Chips", "The Lifted"],
     links: {
