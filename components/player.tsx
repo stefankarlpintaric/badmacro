@@ -2,45 +2,67 @@
 
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { glimmer, time } from "@/app/catalog";
+import { featured, releases, time, type Track } from "@/app/catalog";
 import { CampaignLink } from "./links";
-import peaks from "./glimmer-wave.json";
+import waveforms from "./waveforms.json";
 
-function useGlimmer() {
+function useListeningSession() {
   const audio = useRef<HTMLAudioElement>(null);
+  const [active, setActive] = useState<Track | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
-  const [duration, setDuration] = useState(glimmer.tracks[0].seconds);
+  const [duration, setDuration] = useState(0);
   const [error, setError] = useState(false);
   const [muted, setMuted] = useState(false);
 
-  async function toggle() {
+  // Select the source within the user gesture, before calling play or seeking.
+  function select(track: Track) {
     const el = audio.current!;
+    if (active?.file !== track.file || el.error) {
+      el.pause();
+      el.src = "/signals/" + track.file;
+      setActive(track);
+      setPosition(0);
+      setDuration(waveforms[track.file].seconds);
+      setPlaying(false);
+      setError(false);
+    }
+    return el;
+  }
+
+  async function toggle(track: Track) {
+    const el = select(track);
     if (!el.paused) return el.pause();
-    if (error) el.load();
     setError(false);
     try {
       await el.play();
     } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) setError(true);
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      if (el.getAttribute("src") === "/signals/" + track.file) setError(true);
     }
   }
 
-  function seek(to: number) {
-    const el = audio.current!;
+  function seek(track: Track, to: number) {
+    const el = select(track);
     if (!el.readyState) el.preload = "metadata";
     el.currentTime = to;
     setPosition(to);
   }
 
   function stop() {
-    audio.current!.pause();
-    seek(0);
+    const el = audio.current!;
+    el.pause();
+    el.removeAttribute("src");
+    el.load();
+    setActive(null);
+    setPlaying(false);
+    setPosition(0);
     setError(false);
   }
 
   return {
     audio,
+    active,
     playing,
     setPlaying,
     position,
@@ -57,37 +79,40 @@ function useGlimmer() {
   };
 }
 
-const Playback = createContext<ReturnType<typeof useGlimmer> | null>(null);
+const Playback = createContext<ReturnType<typeof useListeningSession> | null>(null);
 
 export function ListeningSession({ children }: { children: ReactNode }) {
-  const track = useGlimmer();
+  const session = useListeningSession();
+  const { active } = session;
   const path = usePathname();
-  const showDock =
-    !["/", "/glimmer", "/releases"].includes(path) &&
-    (track.playing || track.position > 0 || track.error);
+  const release = releases.find((item) => item.tracks.some((track) => track.file === active?.file));
+  const inline =
+    release &&
+    (path === "/" + release.slug ||
+      path === "/releases" ||
+      (path === "/" && featured.includes(release)));
   return (
-    <Playback.Provider value={track}>
+    <Playback.Provider value={session}>
       <audio
-        ref={track.audio}
-        muted={track.muted}
-        src="/signals/Glimmer.mp3"
+        ref={session.audio}
+        muted={session.muted}
         preload="none"
-        onPlay={() => track.setPlaying(true)}
-        onPause={() => track.setPlaying(false)}
+        onPlay={() => session.setPlaying(true)}
+        onPause={() => session.setPlaying(false)}
         onError={() => {
-          track.setPlaying(false);
-          track.setError(true);
+          session.setPlaying(false);
+          session.setError(true);
         }}
-        onLoadedMetadata={(e) => track.setDuration(e.currentTarget.duration)}
-        onTimeUpdate={(e) => track.setPosition(e.currentTarget.currentTime)}
-        onEnded={track.stop}
+        onLoadedMetadata={(e) => session.setDuration(e.currentTarget.duration)}
+        onTimeUpdate={(e) => session.setPosition(e.currentTarget.currentTime)}
+        onEnded={session.stop}
       />
       {children}
-      {showDock && (
+      {active && release && !inline && (
         <aside className="dock wrap" aria-label="Now playing">
-          <CampaignLink href="/glimmer">Glimmer</CampaignLink>
-          <Player />
-          <button onClick={track.stop} aria-label="Stop Glimmer and close player">
+          <CampaignLink href={"/" + release.slug}>{active.title}</CampaignLink>
+          <Player track={active} />
+          <button onClick={session.stop} aria-label={`Stop ${active.title} and close player`}>
             <svg
               width="20"
               height="20"
@@ -106,15 +131,21 @@ export function ListeningSession({ children }: { children: ReactNode }) {
   );
 }
 
-export function Player() {
-  const { playing, position, duration, toggle, muted, setMuted, seek, error } = useContext(Playback)!;
+export function Player({ track }: { track: Track }) {
+  const session = useContext(Playback)!;
+  const { toggle, muted, setMuted, seek } = session;
+  const { peaks, seconds } = waveforms[track.file];
+  const selected = session.active?.file === track.file;
+  const playing = selected && session.playing;
+  const position = selected ? session.position : 0;
+  const duration = selected ? session.duration : seconds;
   return (
-    <div className="player" role="group" aria-label="Glimmer by Bad Macro">
+    <div className="player" role="group" aria-label={track.title + " by Bad Macro"}>
       <button
         className="play"
         type="button"
-        onClick={toggle}
-        aria-label={playing ? "Pause Glimmer" : "Play Glimmer"}
+        onClick={() => toggle(track)}
+        aria-label={(playing ? "Pause " : "Play ") + track.title}
       >
         <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
           <path
@@ -126,10 +157,10 @@ export function Player() {
           />
         </svg>
       </button>
-      {error ? (
+      {selected && session.error ? (
         <p role="alert">
           Playback failed.{" "}
-          <a className="underline" href="/signals/Glimmer.mp3">
+          <a className="underline" href={"/signals/" + track.file}>
             Open audio file
           </a>
         </p>
@@ -153,14 +184,14 @@ export function Player() {
               <span className="playhead" style={{ left: (position / duration) * 100 + "%" }} />
             )}
             <input
-              aria-label="Seek in Glimmer"
+              aria-label={"Seek in " + track.title}
               type="range"
               min={0}
               max={duration}
               step="1"
               value={position}
               aria-valuetext={time(position) + " of " + time(Math.round(duration))}
-              onChange={(e) => seek(e.target.valueAsNumber)}
+              onChange={(e) => seek(track, e.target.valueAsNumber)}
             />
           </div>
           <span className="clock">
@@ -170,7 +201,7 @@ export function Player() {
             type="button"
             className="volume"
             onClick={() => setMuted(!muted)}
-            aria-label={muted ? "Unmute" : "Mute"}
+            aria-label={(muted ? "Unmute " : "Mute ") + track.title}
           >
             <svg
               width="22"

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { glimmer, profiles, releases, status, type Release } from "@/app/catalog";
+import { featured, profiles, releases, status, type Release } from "@/app/catalog";
 import windowPhoto from "@/assets/window.png";
 import { CampaignLink } from "./links";
 import { Player } from "./player";
@@ -120,8 +120,22 @@ export function Stores({ release }: { release: Release }) {
   );
 }
 
+export function TrackList({ release }: { release: Release }) {
+  if (release.tracks.length === 1) return <Player track={release.tracks[0]} />;
+  return (
+    <ol className="tracks" aria-label={release.title + " track listing"}>
+      {release.tracks.map((track) => (
+        <li key={track.file}>
+          {track.title}
+          <Player track={track} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function Catalog({ home = false }: { home?: boolean }) {
-  const selection = home ? releases.slice(0, 2) : releases;
+  const selection = home ? featured : releases;
   return (
     <section className={home ? "featured" : "catalog wrap"} id="releases" aria-label="Music">
       {!home && <h1>Releases</h1>}
@@ -134,13 +148,16 @@ export function Catalog({ home = false }: { home?: boolean }) {
               <p>{status(release)}</p>
             </div>
           </CampaignLink>
-          {release === glimmer ? <Player /> : <Stores release={release} />}
-          <CampaignLink className="detail" href={"/" + release.slug}>
-            <span>
-              View release<span className="sr-only"> for {release.title}</span>
-            </span>
-            <Arrow internal />
-          </CampaignLink>
+          <TrackList release={release} />
+          <div className="record-actions">
+            <CampaignLink className="detail" href={"/" + release.slug}>
+              <span>
+                View release<span className="sr-only"> for {release.title}</span>
+              </span>
+              <Arrow internal />
+            </CampaignLink>
+            <Stores release={release} />
+          </div>
         </article>
       ))}
       {home && (

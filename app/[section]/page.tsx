@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { CampaignLink } from "@/components/links";
-import { Cover, Stores, Arrow } from "@/components/site";
-import { Player } from "@/components/player";
-import { releases, site, status, profiles, glimmer, time } from "../catalog";
+import { Cover, Stores, Arrow, TrackList } from "@/components/site";
+import { releases, site, status, profiles, glimmer } from "../catalog";
 import { metadataFor } from "../seo";
 
 type Props = { params: Promise<{ section: string }> };
@@ -44,23 +43,13 @@ export default async function ReleasePage(props: Props) {
       <div className="liner">
         <p className="label">{status(release)}</p>
         <h1>{release.title}</h1>
-        {release === glimmer && <Player />}
+        <TrackList release={release} />
         <Stores release={release} />
         {release === glimmer && (
           <div className="notes">
             <blockquote>“The rain isn’t coming.”</blockquote>
             <p>{release.description}</p>
           </div>
-        )}
-        {release !== glimmer && (
-          <ol className="tracks" aria-label="Track listing">
-            {release.tracks.map(({ title, seconds }) => (
-              <li key={title}>
-                {title}
-                <span className="clock">{time(Math.round(seconds))}</span>
-              </li>
-            ))}
-          </ol>
         )}
         {release === glimmer && <p className="credit">Written, sung and produced by Bad Macro</p>}
         <div className="more">
