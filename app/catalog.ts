@@ -3,9 +3,10 @@ import type waveforms from "@/components/waveforms.json";
 export const site = "https://www.badmacro.com";
 
 export const profiles = {
+  Spotify: "https://open.spotify.com/artist/0WBIqoiIZDM8J8N6ZCxaEW",
+  "Apple Music": "https://music.apple.com/ca/artist/bad-macro/1896357137",
   YouTube: "https://www.youtube.com/@badmacromusic",
   Instagram: "https://www.instagram.com/bad.macro/",
-  "Apple Music": "https://music.apple.com/ca/artist/bad-macro/1896357137",
 };
 
 type Store = "Apple Music" | "Spotify" | "Amazon Music" | "YouTube";

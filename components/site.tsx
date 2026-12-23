@@ -32,6 +32,16 @@ export function Header() {
         <CampaignLink href="/about#contact">Contact</CampaignLink>
       </nav>
       <div className="socials">
+        <a href={profiles.Spotify} aria-label="Spotify">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="12" fill="currentColor" />
+            <g fill="none" stroke="var(--paper)" strokeLinecap="round">
+              <path d="M5.1 8.4c4.1-1.3 10.1-1.1 14 1.2" strokeWidth="2.2" />
+              <path d="M5.9 12.1c4-1.2 8.5-.9 12 1.2" strokeWidth="1.9" />
+              <path d="M6.6 15.6c3.6-1 7.1-.7 10.1 1.1" strokeWidth="1.5" />
+            </g>
+          </svg>
+        </a>
         <a href={profiles.Instagram} aria-label="Instagram">
           <svg
             width="20"
@@ -138,7 +148,14 @@ export function Catalog({ home = false }: { home?: boolean }) {
   const selection = home ? featured : releases;
   return (
     <section className={home ? "featured" : "catalog wrap"} id="releases" aria-label="Music">
-      {!home && <h1>Releases</h1>}
+      {!home && (
+        <div className="catalog-heading">
+          <h1>Releases</h1>
+          <a href={profiles.Spotify}>
+            Follow on Spotify <Arrow />
+          </a>
+        </div>
+      )}
       {selection.map((release) => (
         <article key={release.slug} className="record">
           <CampaignLink className="record-title" href={"/" + release.slug}>

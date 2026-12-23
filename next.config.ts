@@ -5,7 +5,7 @@ const routes: Record<string, string> = {
   "/music": "/releases",
   "/music/apple-music": profiles["Apple Music"],
   "/music/youtube": profiles.YouTube,
-  "/music/spotify": "/releases",
+  "/music/spotify": profiles.Spotify,
   "/booking": "/about#contact",
   "/booking/:topic(inquiries|availability|contact)": "/about#contact",
   "/signals": "/releases",
