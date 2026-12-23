@@ -12,27 +12,17 @@ The production domain redirects to www.badmacro.com. Keep the canonical origin i
 
 - Update app/catalog.ts. Each slug generates its own page, metadata, discography entry and sitemap URL. Supply a square web image under public/art using the slug with .webp, plus a 1200 × 630 JPEG named with the slug and -share.jpg. Check slugs against existing routes. List releases in reverse chronological order.
 - Use only confirmed destination URLs and public dates. Without a date the page says forthcoming. On release day add the ISO date, store URLs and any official video, and update the home description and editorial feature. Verify artist and recording separately. Keep the dedicated YouTube channel in profiles even if a distributed recording uses a Topic URL.
-- The Glimmer page and homepage play GlimmerMaster.mp3 on request at /signals/Glimmer.mp3. When replacing this master, update the initial duration in components/player.tsx and regenerate components/glimmer-wave.json. The graph samples mono RMS in 125 ms windows centred in 96 equal sections, normalized to 2–42 px with a 0.7 exponent.
+- The Glimmer page, releases page and homepage play GlimmerMaster.mp3 on request at /signals/Glimmer.mp3. When replacing this master, update the duration in app/catalog.ts and regenerate components/glimmer-wave.json. The graph samples mono RMS in 125 ms windows centred in 96 equal sections, normalized to 2–42 px with a 0.7 exponent.
 - Glimmer uses the 3000 × 3000 campaign JPEG. Lotus Flower uses the artist-supplied 1254 × 1254 bird artwork. Corridors uses its Apple Music cover. Confirm art and public audio availability before launch. The older MP3s remain in public/signals and are accessible directly. Hiding links does not restrict access.
 - When a film is approved, replace the visuals route's notFound call with the gallery. Start with one poster, descriptive title, credits and a captioned, click-to-play film. Link it from the corresponding release, navigation and sitemap. Until then the route returns 404.
 
 ## Identity
 
-The mark uses five offset ellipses. Use the standalone app/icon.svg or public/art/avatar.png on small surfaces. Keep the wordmark and mark together on larger surfaces. Allow at least half a mark of clear space. Use Geist for body and navigation, medium capitals at 0.195 em tracking for the artist, Instrument Serif for release titles. Keep the campaign lyric in sentence case.
+Keep the original PNGs in assets. The home grid in app/globals.css places the entire flyover above the music on wider screens and the entire square portrait above it through 760 px. Next Image generates responsive copies. Keep text, links and controls on paper, outside the images. Use the full square for the avatar, Apple touch icon and browser icon. Check the window in a circular crop.
 
-Global tokens are in app/globals.css. Use ink #090e13, paper #f5f4ee and silver #c8d0d6. Reserve amber #ffb16c for the ember, player progress, hover and focus. Gutters scale from 24 px to 6vw with a 128 px maximum, reducing to 18 px on narrow phones. Keep surfaces unboxed. Build new scenes around one light source, with real photographic grain and room for the type.
+Use Helvetica Neue, Helvetica or Arial, flush left with sentence case for labels. Keep durations monospaced. Type is carbon #242827 on warm ivory #e5e2d8, with concrete #a8a79e for fine rules. Keep photographs still and reserve movement for player feedback. The player in the shared layout keeps the same audio element through client-side navigation. Pages without an inline player show transport controls when a listening session is in progress.
 
-| Surface | Working size | Composition |
-| --- | --- | --- |
-| Cover | 3000 × 3000 | Untouched square master, sRGB. Derive a WebP for the site. |
-| Desktop | 2560 × 1440 | Subject in the right third. Leave the left two fifths quiet. |
-| YouTube banner | 2560 × 1440 | Keep wordmark and light inside the central 1546 × 423 area. Check TV and phone crops. |
-| Avatar | 1024 × 1024 | Export the standalone mark from SVG. Check the circular crop at 32 px. |
-| Instagram feed | 1080 × 1350 | One frame, small wordmark, one release line. |
-| Reel, story, Canvas source | 1080 × 1920 | Place the light above centre. Keep type clear of top and bottom controls. Keep Canvas free of promotional text. |
-| Sharing | 1200 × 630 | Solid ink on the left for artist and title, square art on the right. |
-
-For the next photography brief, frame one warm reflection on cold water at night. Capture both horizontal and vertical originals, with no identifiable performer. Keep future single imagery independent of the ember.
+Keep individual release covers square and independent of the artist photographs. For share cards, set Bad Macro and the optional release title on the left, with a 550 px square portrait or sleeve inset 40 px on the right. Use a 1200 × 630 px ivory background.
 
 ## Campaign measurement
 

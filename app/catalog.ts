@@ -15,7 +15,7 @@ export type Release = {
   date?: string;
   alt: string;
   description: string;
-  tracks: string[];
+  tracks: { title: string; seconds: number }[];
   links: Partial<Record<Store, string>>;
 };
 
@@ -26,7 +26,7 @@ export const glimmer: Release = {
   alt: "A single ember on the tip of a charred branch in a blue-grey forest",
   description:
     "A voice waits for rain over a restless breakbeat. Halfway through Glimmer, the drums fall away and the birds keep singing.",
-  tracks: ["Glimmer"],
+  tracks: [{ title: "Glimmer", seconds: 201.53 }],
   links: {},
 };
 
@@ -39,7 +39,7 @@ export const releases: Release[] = [
     date: "2026-05-11",
     alt: "A bird beats its wings in a blur of blue-grey light, its feet gripping a dark branch",
     description: "Listen to Lotus Flower, a single by Bad Macro released on 11 May 2026.",
-    tracks: ["Lotus Flower"],
+    tracks: [{ title: "Lotus Flower", seconds: 294 }],
     links: { "Apple Music": "https://music.apple.com/ca/album/lotus-flower-single/1896462673" },
   },
   {
@@ -49,13 +49,20 @@ export const releases: Release[] = [
     date: "2026-05-08",
     alt: "A lone figure walking down a white corridor lit by circles of light",
     description: "Two tracks by Bad Macro. Fried Chips opens Corridors, followed by The Lifted.",
-    tracks: ["Fried Chips", "The Lifted"],
+    tracks: [
+      { title: "Fried Chips", seconds: 359 },
+      { title: "The Lifted", seconds: 195 },
+    ],
     links: {
       "Apple Music": "https://music.apple.com/ca/album/corridors-single/1896357377",
       "Amazon Music": "https://music.amazon.ca/albums/B0GZSYW3ML",
     },
   },
 ];
+
+export function time(seconds: number) {
+  return Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+}
 
 export function status(release: Release) {
   if (!release.date) return "Forthcoming " + release.kind.toLowerCase();

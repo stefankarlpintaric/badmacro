@@ -1,84 +1,61 @@
 import Image from "next/image";
-import { profiles, releases, status, type Release } from "@/app/catalog";
+import { glimmer, profiles, releases, status, type Release } from "@/app/catalog";
+import windowPhoto from "@/assets/window.png";
 import { CampaignLink } from "./links";
+import { Player } from "./player";
 
-export function Arrow() {
+export function Arrow({ internal = false }: { internal?: boolean }) {
   return (
     <svg
       aria-hidden="true"
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
+      width="17"
+      height="17"
+      viewBox="0 0 18 18"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.35"
+      strokeWidth="1.5"
     >
-      <path d="M3 13 13 3M3 3h10v10" />
+      <path d={internal ? "M1 9h15M10 3l6 6-6 6" : "M3 15 15 3M4 3h11v11"} />
     </svg>
-  );
-}
-
-function Brand() {
-  return (
-    <CampaignLink href="/" className="brand">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 48 44"
-        width="44"
-        height="42"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.65"
-      >
-        {[0, 1, 2, 3, 4].map((i) => (
-          <ellipse
-            key={i}
-            cx={15 + i * 4.5}
-            cy="22"
-            rx="9"
-            ry="20"
-            transform={`rotate(28 ${15 + i * 4.5} 22)`}
-          />
-        ))}
-      </svg>
-      Bad Macro
-    </CampaignLink>
   );
 }
 
 export function Header() {
   return (
     <header className="mast wrap">
-      <Brand />
+      <CampaignLink href="/" className="brand">
+        Bad Macro
+      </CampaignLink>
       <nav aria-label="Main">
-        <CampaignLink href="/releases">Releases</CampaignLink>
+        <CampaignLink href="/releases">Music</CampaignLink>
         <CampaignLink href="/about">About</CampaignLink>
-        <span className="socials">
-          <a href={profiles.Instagram} aria-label="Instagram">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-              <circle cx="12" cy="12" r="4.5" />
-              <circle cx="17.8" cy="6.2" r="1.2" stroke="none" fill="currentColor" />
-            </svg>
-          </a>
-          <a href={profiles.YouTube} aria-label="YouTube">
-            <svg width="23" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
-              <path
-                fillRule="evenodd"
-                d="M1 5Q1.3 2.6 4 2.3Q12 1.6 20 2.3Q22.7 2.6 23 5Q24 10 23 15Q22.7 17.4 20 17.7Q12 18.4 4 17.7Q1.3 17.4 1 15Q0 10 1 5M10 6.2V13.8L16.4 10Z"
-              />
-            </svg>
-          </a>
-        </span>
+        <CampaignLink href="/about#contact">Contact</CampaignLink>
       </nav>
+      <div className="socials">
+        <a href={profiles.Instagram} aria-label="Instagram">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            aria-hidden="true"
+          >
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+            <circle cx="12" cy="12" r="4.5" />
+            <circle cx="17.8" cy="6.2" r="1.2" stroke="none" fill="currentColor" />
+          </svg>
+        </a>
+        <a href={profiles.YouTube} aria-label="YouTube">
+          <svg width="23" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+            <path
+              fillRule="evenodd"
+              d="M1 5Q1.3 2.6 4 2.3Q12 1.6 20 2.3Q22.7 2.6 23 5Q24 10 23 15Q22.7 17.4 20 17.7Q12 18.4 4 17.7Q1.3 17.4 1 15Q0 10 1 5M10 6.2V13.8L16.4 10Z"
+            />
+          </svg>
+        </a>
+      </div>
     </header>
   );
 }
@@ -86,22 +63,29 @@ export function Header() {
 export function Footer() {
   return (
     <footer className="wrap">
-      <div className="foot">
-        <Brand />
-        <nav aria-label="Follow Bad Macro">
-          {Object.entries(profiles).map(([name, url]) => (
-            <a key={url} href={url}>
-              {name} <Arrow />
-            </a>
-          ))}
-          <CampaignLink href="/about#contact">Contact</CampaignLink>
-        </nav>
-      </div>
+      <CampaignLink href="/" className="brand">
+        Bad Macro
+      </CampaignLink>
+      <nav aria-label="Follow Bad Macro">
+        {Object.entries(profiles).map(([name, url]) => (
+          <a key={url} href={url}>
+            {name} <Arrow />
+          </a>
+        ))}
+      </nav>
     </footer>
   );
 }
 
-export function Cover({ release, large = false }: { release: Release; large?: boolean }) {
+export function Cover({
+  release,
+  large = false,
+  compact = false,
+}: {
+  release: Release;
+  large?: boolean;
+  compact?: boolean;
+}) {
   return (
     <Image
       src={`/art/${release.slug}.webp`}
@@ -109,13 +93,22 @@ export function Cover({ release, large = false }: { release: Release; large?: bo
       width={1000}
       height={1000}
       priority={large}
-      sizes={large ? "(max-width: 760px) 85vw, 42vw" : "128px"}
+      loading="eager"
+      quality={90}
+      sizes={
+        large
+          ? "(max-width: 760px) 92vw, 46vw"
+          : compact
+            ? "(max-width: 1100px) 104px, 8vw"
+            : "(max-width: 760px) 26vw, 16vw"
+      }
       className="cover"
     />
   );
 }
 
 export function Stores({ release }: { release: Release }) {
+  if (!Object.keys(release.links).length) return null;
   return (
     <div className="stores">
       {Object.entries(release.links).map(([name, url]) => (
@@ -128,56 +121,79 @@ export function Stores({ release }: { release: Release }) {
 }
 
 export function Catalog({ home = false }: { home?: boolean }) {
-  const Heading = home ? "h2" : "h1";
+  const selection = home ? releases.slice(0, 2) : releases;
   return (
-    <section className="catalog wrap" id="releases">
-      <Heading>Releases</Heading>
-      {releases.map((release) => (
+    <section className={home ? "featured" : "catalog wrap"} id="releases" aria-label="Music">
+      {!home && <h1>Releases</h1>}
+      {selection.map((release) => (
         <article key={release.slug} className="record">
           <CampaignLink className="record-title" href={"/" + release.slug}>
-            <Cover release={release} />
-            <span>
-              <span className="label">{status(release)}</span>
-              <span className="name">{release.title}</span>
-            </span>
+            <Cover release={release} compact={home} />
+            <div>
+              <h2>{release.title}</h2>
+              <p>{status(release)}</p>
+            </div>
           </CampaignLink>
-          <Stores release={release} />
+          {release === glimmer ? <Player /> : <Stores release={release} />}
           <CampaignLink className="detail" href={"/" + release.slug}>
-            {release.title} details <Arrow />
+            <span>
+              View release<span className="sr-only"> for {release.title}</span>
+            </span>
+            <Arrow internal />
           </CampaignLink>
         </article>
       ))}
+      {home && (
+        <CampaignLink className="all-releases" href="/releases">
+          All releases <Arrow internal />
+        </CampaignLink>
+      )}
     </section>
   );
 }
 
-export function Artist({ home = false }: { home?: boolean }) {
-  const Heading = home ? "h2" : "h1";
+export function Portrait({ home = false }: { home?: boolean }) {
   return (
-    <section className="artist wrap">
-      <Heading className="label">{home ? "About" : "Bad Macro"}</Heading>
-      <div>
+    <Image
+      src={windowPhoto}
+      className="portrait"
+      alt="A single room glows among rows of weathered blue-green balconies. A sheet dries beside a small greenhouse."
+      priority={!home}
+      loading="eager"
+      sizes="(max-width:760px) 92vw, 46vw"
+      quality={90}
+    />
+  );
+}
+
+export function Artist({ home = false }: { home?: boolean }) {
+  if (home)
+    return (
+      <section className="artist-note">
+        <h2 className="label">About</h2>
+        <p>Bad Macro makes electronic songs in Toronto.</p>
+        <CampaignLink className="text-link" href="/about">
+          About Bad Macro <Arrow internal />
+        </CampaignLink>
+      </section>
+    );
+
+  return (
+    <article className="artist spread wrap">
+      <Portrait />
+      <div className="liner">
+        <h1>Bad Macro</h1>
         <p>
           Bad Macro makes electronic songs in Toronto. A quiet voice moves through quick, fractured drums
           and the sounds of the world outside.
         </p>
-        {home ? (
-          <CampaignLink className="underline-link" href="/about">
-            About Bad Macro <Arrow />
-          </CampaignLink>
-        ) : (
-          <div id="contact">
-            <h2 className="label">Contact</h2>
-            <p>
-              For press, bookings and collaborations, message{" "}
-              <a className="underline-link" href={profiles.Instagram}>
-                @bad.macro <Arrow />
-              </a>{" "}
-              on Instagram.
-            </p>
-          </div>
-        )}
+        <div id="contact">
+          <h2>Press, bookings &amp; collaborations</h2>
+          <a className="text-link" href={profiles.Instagram}>
+            @bad.macro <Arrow />
+          </a>
+        </div>
       </div>
-    </section>
+    </article>
   );
 }
